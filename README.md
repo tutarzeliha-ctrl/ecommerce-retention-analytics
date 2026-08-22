@@ -2,7 +2,7 @@ Markdown
 
 # 🛒 E-Commerce Retention & Churn Analytics
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ecommerce-retention-analytics.streamlit.app/)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)]([https://ecommerce-retention-analytics.streamlit.app/](https://ecommerce-retention-analytics-zibke7ep3sa9zr2v3rbpxi.streamlit.app/))
 
 > 📹 **Watch 2-Min Architecture & Demo Video:**  
 > [▶️ Watch Demo on YouTube](https://youtu.be/Rz-U4KjB0ys)
