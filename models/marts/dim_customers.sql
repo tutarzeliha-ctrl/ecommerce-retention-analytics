@@ -33,7 +33,7 @@ select
     co.most_recent_order_at,
     coalesce(co.lifetime_value_ltv, 0) as lifetime_value_ltv,
     case 
-        when co.most_recent_order_at < timestamp_sub(current_timestamp(), interval 180 day) then true 
+        when co.most_recent_order_at < current_timestamp - INTERVAL 180 DAY then true 
         else false 
     end as is_churned
 from users u

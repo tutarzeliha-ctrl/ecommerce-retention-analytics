@@ -1,13 +1,13 @@
 with users as (
-    select * from `project-505e76f5-40a4-4295-b57`.`ecom_staging`.`stg_users`
+    select * from "ecom"."main"."stg_users"
 ),
 
 orders as (
-    select * from `project-505e76f5-40a4-4295-b57`.`ecom_staging`.`stg_orders`
+    select * from "ecom"."main"."stg_orders"
 ),
 
 order_items as (
-    select * from `project-505e76f5-40a4-4295-b57`.`ecom_staging`.`stg_order_items`
+    select * from "ecom"."main"."stg_order_items"
 ),
 
 customer_orders as (
@@ -33,7 +33,7 @@ select
     co.most_recent_order_at,
     coalesce(co.lifetime_value_ltv, 0) as lifetime_value_ltv,
     case 
-        when co.most_recent_order_at < timestamp_sub(current_timestamp(), interval 180 day) then true 
+        when co.most_recent_order_at < current_timestamp - INTERVAL 180 DAY then true 
         else false 
     end as is_churned
 from users u

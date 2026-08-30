@@ -1,9 +1,8 @@
 
-
-  create or replace view `project-505e76f5-40a4-4295-b57`.`ecom_staging`.`stg_order_items`
-  OPTIONS()
-  as with source as (
-    select * from `project-505e76f5-40a4-4295-b57`.`ecom_raw`.`raw_order_items`
+  
+  create view "ecom"."main"."stg_order_items__dbt_tmp" as (
+    with source as (
+    select * from "ecom"."ecom_raw"."raw_order_items"
 ),
 
 renamed as (
@@ -16,5 +15,5 @@ renamed as (
     from source
 )
 
-select * from renamed;
-
+select * from renamed
+  );
