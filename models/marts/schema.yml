@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per user. Completed orders only; churn measured at var('as_of_date').
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: lifetime_value_ltv
+        description: Sum of quantity × unit_price × (1 − discount) over completed orders.
+      - name: is_churned
+        description: True when the user has no completed order, or the last one is more than var('churn_after_days') days before as_of_date.
+        tests: [not_null]

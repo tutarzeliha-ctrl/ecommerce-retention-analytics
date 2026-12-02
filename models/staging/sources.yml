@@ -2,6 +2,9 @@ version: 2
 
 sources:
   - name: ecom_raw
+    description: Synthetic e-commerce data (generate_data.py). On BigQuery these are tables in the ecom_raw dataset; on DuckDB they are read from the CSV files in the repo root.
+    meta:
+      external_location: "read_csv_auto('{name}.csv')"
     tables:
       - name: raw_orders
       - name: raw_order_items

@@ -1,4 +1,14 @@
 venv/
-# *.csv
+.venv/
 __pycache__/
 .DS_Store
+# dbt and DuckDB outputs
+target/
+logs/
+dbt_packages/
+*.duckdb
+*.duckdb.wal
+.user.yml
+# generated exports
+dim_customers_mart.csv
+customers_approaching_churn.csv

@@ -1,68 +1,68 @@
-import streamlit as st
-import pandas as pd
 import json
 
-# Streamlit Sayfa Ayarı
+import streamlit as st
+
+from mart import approaching_churn, load_customers, rfm_segments
+
 st.set_page_config(page_title="E-Commerce Retention & Churn Analytics", page_icon="🛒", layout="wide")
 
-st.title("🛒 E-Commerce Retention & Churn Analytics")
-st.markdown("---")
-st.markdown("### 🔄 Reverse ETL Pipeline & Churn Risk & Revenue Simulation")
 
-# Load user and order datasets
 @st.cache_data
-def load_data():
-    users = pd.read_csv('raw_users.csv')
-    orders = pd.read_csv('raw_orders.csv')
-    orders['order_date'] = pd.to_datetime(orders['order_date'])
-    return users, orders
+def data():
+    # Builds the dbt mart on first start (e.g. Streamlit Cloud), then reads it.
+    return load_customers()
 
-users, orders = load_data()
 
-# Simüle edilmiş ortalama sepet tutarı ile toplam ciro hesaplama (Her sipariş ort. $125)
-orders['order_amount'] = 125.0 
-total_revenue = orders['order_amount'].sum()
+customers = data()
+as_of = "2026-07-01"
 
-# Identify high-risk churn customers
-last_orders = orders.groupby('user_id')['order_date'].max().reset_index()
-churn_risk_users = last_orders.sort_values(by='order_date').head(3)
-merged_risk = churn_risk_users.merge(users, on='user_id')
+st.title("🛒 E-Commerce Retention & Churn Analytics")
+st.markdown(
+    "Synthetic e-commerce data modelled with dbt (staging → marts). Every number below is read from the "
+    f"`dim_customers` mart; churn is measured as of **{as_of}** (no completed order in 180 days, or none at all). "
+    "Personal portfolio project."
+)
 
-# UI Metrikleri (5'li profesyonel sütun tasarımı: Toplam Ciro dahil!)
-col1, col2, col3, col4, col5 = st.columns(5)
-with col1:
-    st.metric(label="Total Users", value=len(users))
-with col2:
-    st.metric(label="Total Orders", value=len(orders))
-with col3:
-    completed_orders = len(orders[orders['status'] == 'completed'])
-    st.metric(label="Completed Orders", value=completed_orders)
-with col4:
-    st.metric(label="Total Revenue ($)", value=f"${total_revenue:,.0f}")
-with col5:
-    st.metric(label="High Churn Risk", value=len(merged_risk))
+completed_orders = int(customers["total_orders"].sum())
+revenue = customers["lifetime_value_ltv"].sum()
+c1, c2, c3, c4, c5 = st.columns(5)
+c1.metric("Customers", f"{len(customers):,}")
+c2.metric("Completed orders", f"{completed_orders:,}")
+c3.metric("Revenue (completed)", f"€{revenue:,.0f}")
+c4.metric("Average order value", f"€{revenue / completed_orders:,.2f}")
+c5.metric("Churn rate", f"{customers['is_churned'].mean():.1%}")
 
-st.markdown("---")
-st.markdown("### 🚨 Identified High-Risk Churn Customers & Revenue Impact")
-st.dataframe(merged_risk, use_container_width=True)
+st.divider()
 
-st.markdown("---")
-st.markdown("### 📡 Outbound Webhook / Slack CRM Notifications")
+left, right = st.columns(2)
+with left:
+    st.subheader("RFM segments (active customers)")
+    segments = rfm_segments(customers)
+    st.bar_chart(segments["rfm_segment"].value_counts())
+with right:
+    st.subheader("Churn rate by acquisition channel")
+    st.bar_chart(customers.groupby("acquisition_channel")["is_churned"].mean().sort_values())
 
-# Outbound Webhook Simulation as UI elements
-for index, user in merged_risk.iterrows():
-    slack_payload = {
-        "channel": "#crm-churn-alerts",
-        "username": "RetentionBot",
-        "event": "HIGH_CHURN_RISK",
-        "data": {
-            "user_id": str(user['user_id']),
-            "country": str(user['country']),
-            "last_order": user['order_date'].strftime('%Y-%m-%d'),
-            "potential_revenue_at_risk": "$375.00",
-            "action_required": "Trigger 15% Win-back Discount Coupon"
-        }
+st.divider()
+
+at_risk = approaching_churn(customers)
+st.subheader("Approaching churn: active, last order 120–180 days ago")
+a1, a2 = st.columns(2)
+a1.metric("Customers", f"{len(at_risk):,}")
+a2.metric("Their lifetime value so far", f"€{at_risk['lifetime_value_ltv'].sum():,.0f}")
+st.dataframe(
+    at_risk[["user_id", "country_code", "acquisition_channel", "total_orders", "lifetime_value_ltv", "recency_days"]].head(20),
+    width="stretch",
+    hide_index=True,
+)
+
+st.subheader("Reverse ETL payloads (dry run: built, not sent)")
+for _, u in at_risk.head(3).iterrows():
+    payload = {
+        "event": "APPROACHING_CHURN",
+        "user_id": u["user_id"],
+        "country": u["country_code"],
+        "days_since_last_order": int(u["recency_days"]),
+        "lifetime_value": round(float(u["lifetime_value_ltv"]), 2),
     }
-    st.code(json.dumps(slack_payload, indent=2, ensure_ascii=False), language="json")
-
-st.success("✅ Reverse ETL Pipeline & Revenue Recovery Completed Successfully!")
+    st.code(json.dumps(payload, indent=2), language="json")

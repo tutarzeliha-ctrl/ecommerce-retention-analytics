@@ -4,20 +4,32 @@ models:
   - name: stg_users
     columns:
       - name: user_id
-        tests:
-          - unique
-          - not_null
+        tests: [unique, not_null]
 
   - name: stg_orders
     columns:
       - name: order_id
-        tests:
-          - unique
-          - not_null
-
-  - name: dim_customers
-    columns:
+        tests: [unique, not_null]
       - name: user_id
         tests:
-          - unique
           - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: order_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'returned', 'cancelled']
+
+  - name: stg_order_items
+    columns:
+      - name: item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id

@@ -4,11 +4,15 @@ with source as (
 
 renamed as (
     select
-        cast(order_id as string) as order_id,
-        cast(product_id as string) as product_id,
-        1 as quantity,
-        1.0 as unit_price,
-        0.0 as discount_rate
+        cast(item_id as {{ dbt.type_string() }}) as item_id,
+        cast(order_id as {{ dbt.type_string() }}) as order_id,
+        cast(product_id as {{ dbt.type_string() }}) as product_id,
+        cast(quantity as {{ dbt.type_int() }}) as quantity,
+        cast(unit_price as {{ dbt.type_float() }}) as unit_price,
+        cast(discount as {{ dbt.type_float() }}) as discount_rate,
+        cast(quantity as {{ dbt.type_float() }})
+            * cast(unit_price as {{ dbt.type_float() }})
+            * (1 - cast(discount as {{ dbt.type_float() }})) as item_revenue
     from source
 )
 

@@ -1,4 +1,4 @@
-name: dbt CI/CD Pipeline
+name: dbt CI
 
 on:
   push:
@@ -9,21 +9,16 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-
+          python-version: "3.12"
       - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: dbt build (models, 16 tests, snapshot) on DuckDB
+        run: dbt build --profiles-dir . --target duckdb
+      - name: RFM and reverse-ETL export run on the mart
         run: |
-          python -m pip install --upgrade pip
-          pip install dbt-core dbt-bigquery
-
-      - name: Run dbt syntax check
-        run: |
-          echo "dbt CI Pipeline initialized successfully!"
+          python main.py
+          python export_mart_data.py

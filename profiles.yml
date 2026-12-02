@@ -1,0 +1,15 @@
+# Used by CI and local runs: dbt build --profiles-dir . [--target bigquery]
+ecommerce_profile:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: ecom.duckdb
+      threads: 1
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('BQ_PROJECT', 'set-BQ_PROJECT') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'ecom_analytics') }}"
+      location: EU
+      threads: 4

@@ -4,11 +4,11 @@ with source as (
 
 renamed as (
     select
-        cast(user_id as string) as user_id,
-        cast(signup_date as timestamp) as signup_timestamp,
+        cast(user_id as {{ dbt.type_string() }}) as user_id,
+        cast(signup_date as {{ dbt.type_timestamp() }}) as signup_timestamp,
         upper(country) as country_code,
         lower(acquisition_channel) as acquisition_channel,
-        cast(age as integer) as user_age
+        cast(age as {{ dbt.type_int() }}) as user_age
     from source
 )
 
